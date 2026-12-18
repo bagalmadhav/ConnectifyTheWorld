@@ -1,16 +1,47 @@
-import jwt from 'jsonwebtoken';
-import { config } from 'dotenv';
 
-config();
+import jwt, { JwtPayload } from "jsonwebtoken";
+import { environment } from "../config/environment";
 
-const secret: string = process.env.SECRET_KEY || 'fgjjjgjghj';
+export interface AuthTokenPayload extends JwtPayload {
+  id: string;
+  tokenVersion: number;
+}
 
-const createToken = (id: string) => {
-    return jwt.sign({ id }, secret, { expiresIn: '1h' });
+// Generate JWT token
+const createToken = (
+  id: string,
+  tokenVersion: number = 0
+): string => {
+  if (!id || typeof id !== "string") {
+    throw new Error("A valid user ID is required to generate JWT");
+  }
+
+  if (!Number.isInteger(tokenVersion) || tokenVersion < 0) {
+    throw new Error("A valid token version is required");
+  }
+
+  return jwt.sign(
+    { id, tokenVersion },
+    environment.jwtSecret,
+    { expiresIn: "24h" }
+  );
 };
 
-const verifyToken = (token: string) => {
-    return jwt.verify(token, secret);
+// Verify JWT token
+const verifyToken = (token: string): AuthTokenPayload => {
+  const decoded = jwt.verify(token, environment.jwtSecret);
+
+  if (
+    typeof decoded === "string" ||
+    typeof decoded.id !== "string" ||
+    !decoded.id.trim() ||
+    !Number.isInteger(decoded.tokenVersion) ||
+    decoded.tokenVersion < 0
+  ) {
+    throw new Error("Invalid token payload");
+  }
+
+  return decoded as AuthTokenPayload;
 };
 
 export { createToken, verifyToken };

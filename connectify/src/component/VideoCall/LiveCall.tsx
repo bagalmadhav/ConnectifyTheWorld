@@ -1,119 +1,160 @@
-import { useRef, useEffect, useState } from "react";
-import { IconVideo } from '@tabler/icons-react';
-import { Spinner } from '@chakra-ui/react'
+
+import { useEffect, useRef, useState } from "react";
+import { IconPhoneOff } from "@tabler/icons-react";
+import { Spinner } from "@chakra-ui/react";
+
+interface LiveCallProps {
+  peerConnectionRef: RTCPeerConnection | null;
+  mediaStream: MediaStream | null;
+  endcallfunction: () => void;
+}
 
 export default function LiveCall({
   peerConnectionRef,
   mediaStream,
-  endcallfunction
-}: {
-  peerConnectionRef: RTCPeerConnection | null;
-  mediaStream: MediaStream | null;
-  endcallfunction: () => void;
-}) {
-  const video = useRef<HTMLVideoElement>(null);
-  const video2 = useRef<HTMLVideoElement>(null);
+  endcallfunction,
+}: LiveCallProps) {
+  const remoteVideoRef = useRef<HTMLVideoElement>(null);
+  const localVideoRef = useRef<HTMLVideoElement>(null);
 
-  const [position, setPosition] = useState({ x: 0, y: 0 });
-  const [isDragging, setIsDragging] = useState(false);
-  const [connecting,setConnecting] = useState<boolean>(true);
+  const [connecting, setConnecting] = useState(true);
+  const [connectionState, setConnectionState] =
+    useState<RTCPeerConnectionState>("new");
 
+  // Attach local camera stream
   useEffect(() => {
-    
-    if (video.current && peerConnectionRef) {
-      peerConnectionRef.getReceivers().forEach((receiver) => {
-        if (receiver.track) {
-          const stream = new MediaStream([receiver.track]);
-          video.current!.srcObject = stream;
-        }
-      });
+    const videoElement = localVideoRef.current;
 
-      peerConnectionRef.ontrack = (event) => {
-        video.current!.srcObject = event.streams[0];
-      };
+    if (!videoElement) return;
 
-      peerConnectionRef.onconnectionstatechange = () => {
-        if (peerConnectionRef.connectionState === "connected") {
-          setConnecting(false);
-        }
-      }
-    }
-
-    if (mediaStream && video2.current) {
-      video2.current.srcObject = mediaStream;
-      video2.current!.muted = true;
-    }
-  }, [peerConnectionRef]);
-
-  // Event handlers for dragging
-  const handleMouseDown = (e: React.MouseEvent) => {
-    e.preventDefault();
-    setIsDragging(false);
-  };
-
-  const handleMouseMove = (e: MouseEvent) => {
-    if (!isDragging) return;
-    setPosition((prev) => ({
-      x: prev.x - e.movementX,
-      y: prev.y - e.movementY,
-    }));
-  };
-
-  const handleMouseUp = () => {
-    setIsDragging(false);
-  };
-
-  useEffect(() => {
-    position
-    handleMouseDown
-    if (isDragging) {
-      window.addEventListener("mousemove", handleMouseMove);
-      window.addEventListener("mouseup", handleMouseUp);
-    } else {
-      window.removeEventListener("mousemove", handleMouseMove);
-      window.removeEventListener("mouseup", handleMouseUp);
-    }
+    videoElement.srcObject = mediaStream;
 
     return () => {
-      window.removeEventListener("mousemove", handleMouseMove);
-      window.removeEventListener("mouseup", handleMouseUp);
+      videoElement.srcObject = null;
     };
-  }, [isDragging]);
+  }, [mediaStream]);
+
+  // Attach remote stream and monitor connection
+  useEffect(() => {
+    if (!peerConnectionRef) {
+      setConnecting(true);
+      return;
+    }
+
+    const peerConnection = peerConnectionRef;
+    const remoteVideo = remoteVideoRef.current;
+
+    const handleTrack = (event: RTCTrackEvent) => {
+      if (!remoteVideo) return;
+
+      if (event.streams && event.streams[0]) {
+        remoteVideo.srcObject = event.streams[0];
+      } else {
+        const existingStream =
+          remoteVideo.srcObject instanceof MediaStream
+            ? remoteVideo.srcObject
+            : new MediaStream();
+
+        const alreadyAdded = existingStream
+          .getTracks()
+          .some((track) => track.id === event.track.id);
+
+        if (!alreadyAdded) {
+          existingStream.addTrack(event.track);
+        }
+
+        remoteVideo.srcObject = existingStream;
+      }
+    };
+
+    const handleConnectionStateChange = () => {
+      const state = peerConnection.connectionState;
+
+      setConnectionState(state);
+      setConnecting(state !== "connected");
+    };
+
+    peerConnection.addEventListener("track", handleTrack);
+    peerConnection.addEventListener(
+      "connectionstatechange",
+      handleConnectionStateChange
+    );
+
+    // Handle tracks that may already exist
+    const existingTracks = peerConnection
+      .getReceivers()
+      .map((receiver) => receiver.track)
+      .filter((track) => track && track.readyState === "live");
+
+    if (existingTracks.length > 0 && remoteVideo) {
+      remoteVideo.srcObject = new MediaStream(existingTracks);
+    }
+
+    handleConnectionStateChange();
+
+    return () => {
+      peerConnection.removeEventListener("track", handleTrack);
+      peerConnection.removeEventListener(
+        "connectionstatechange",
+        handleConnectionStateChange
+      );
+    };
+  }, [peerConnectionRef]);
 
   return (
-    <div className="sm:p-2 bg-slate-800 h-full overflow-hidden ">
-      <div className="bg-slate-700 flex sm:justify-center sm:items-center h-full sm:p-2 overflow-auto sm:rounded-xl ">
+    <div className="bg-slate-900 w-full h-full min-h-screen p-2 overflow-hidden">
+      <div className="relative bg-slate-800 w-full h-full min-h-screen flex justify-center items-center rounded-xl overflow-hidden">
+
+        {/* Remote video */}
         <video
-          ref={video}
+          ref={remoteVideoRef}
           autoPlay
           playsInline
-          className="sm:rounded-2xl h-screen sm:h-screen"
+          className="w-full h-full object-contain bg-black"
         />
+
+        {/* Local video preview */}
         <video
-          ref={video2}
+          ref={localVideoRef}
           autoPlay
+          muted
           playsInline
-          className="rounded-2xl sm:w-96 w-28 fixed z-10 bottom-0 right-0"
-          
+          className="absolute z-10 bottom-20 right-4 w-32 sm:w-64 aspect-video object-cover rounded-xl border-2 border-white shadow-lg bg-black"
         />
-        {connecting && <div className="absolute z-5 top-0 left-0 flex justify-center items-center flex-col h-screen w-screen">
-          <Spinner
-            thickness="4px"
-            speed="0.5s"
-            emptyColor="gray.200"
-            color="blue.500"
-            size="xl"
-            className="w-fit"
-          />
-          <div className="mt-4">Connecting...</div>
-        </div>}
-        <div
+
+        {/* Connection status */}
+        {connecting && (
+          <div className="absolute inset-0 z-20 bg-black/60 flex justify-center items-center flex-col text-white">
+            <Spinner
+              thickness="4px"
+              speed="0.5s"
+              color="blue.400"
+              size="xl"
+            />
+
+            <div className="mt-4 text-lg">
+              {connectionState === "failed"
+                ? "Connection failed"
+                : connectionState === "disconnected"
+                ? "Connection interrupted"
+                : "Connecting..."}
+            </div>
+          </div>
+        )}
+
+        {/* End call button */}
+        <button
+          type="button"
           onClick={endcallfunction}
-          className="bg-red-500 rounded-full cursor-pointer fixed z-20 bottom-4 left-1/2 transform -translate-x-1/2 p-4 hover:bg-red-400 hover:scale-110 transition-transform duration-300"
+          aria-label="End call"
+          className="absolute z-30 bottom-5 left-1/2 -translate-x-1/2 bg-red-600 rounded-full p-4 hover:bg-red-500 transition-transform hover:scale-110"
         >
-          <IconVideo className="w-10 h-10 sm:w-20 sm:h-20 rounded-full" color="black" stroke={2} />
-        </div>
-        
+          <IconPhoneOff
+            className="w-8 h-8 sm:w-10 sm:h-10"
+            color="white"
+          />
+        </button>
+
       </div>
     </div>
   );

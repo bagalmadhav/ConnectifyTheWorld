@@ -1,25 +1,30 @@
-import express from 'express';
-import path from 'path';
 
-import login from './login';
-import register from './register';
-import getuserdetails from './getuserdetails';
-import finduser from './adduser';
-import getcontacts from './getcontacts';
-import find from './finduser';
-import request from './request';
+import express from 'express';
+
+import authRoutes from '../modules/auth/auth.routes';
+import userRoutes from '../modules/users/user.routes';
+import contactRoutes from '../modules/contacts/contacts.routes';
+import notificationRoutes from '../modules/notifications/notification.routes';
+import conversationRoutes from '../modules/conversations/conversation.routes';
+import messageRoutes from '../modules/messages/message.routes';
+import invitationRoutes from "../modules/invitations/invitation.routes";
 
 const router = express.Router();
 
-router.use('/login', login);
-router.use('/register', register);
-router.use('/getuserdetails', getuserdetails);
-router.use('/adduser', finduser);
-router.use('/getcontacts', getcontacts);
-router.use('/finduser', find)
-router.use('/request', request);
-router.get('*', (req, res) => {
-  res.sendFile(path.join(__dirname, "./public/index.html"));
+router.use(authRoutes);
+router.use(userRoutes);
+router.use(contactRoutes);
+router.use(notificationRoutes);
+router.use('/conversations', conversationRoutes);
+router.use('/messages', messageRoutes);
+router.use("/invitations", invitationRoutes);
+
+// Keep this as the final route.
+router.use((_req, res) => {
+    res.status(404).json({
+        success: false,
+        message: 'API endpoint not found',
+    });
 });
 
 export default router;

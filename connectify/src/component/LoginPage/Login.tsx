@@ -1,120 +1,147 @@
-import { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { IconHeart } from '@tabler/icons-react';
-import LoginLeft from './LoginLeft';
-import LoginRight from './LoginRight';
-import logo from '../../assets/logo.png';
+
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { IconHeart, IconMessageCircle } from "@tabler/icons-react";
+
+import LoginLeft from "./LoginLeft";
+import LoginRight from "./LoginRight";
+import logo from "../../assets/logo.png";
 
 export default function Login() {
-    const [currentTime, setCurrentTime] = useState<string>(() => {
-        return new Date().toLocaleString('en-GB', {
-            hour: '2-digit',
-            minute: '2-digit',
-            weekday: 'short',
-            day: '2-digit',
-            month: 'short',
-        });
-    });
+  const [currentTime, setCurrentTime] = useState("");
 
-    const navigate = useNavigate();
+  const navigate = useNavigate();
 
-    useEffect(() => {
-        const interval = setInterval(() => {
-            setCurrentTime(new Date().toLocaleString('en-GB', {
-                hour: '2-digit',
-                minute: '2-digit',
-                weekday: 'short',
-                day: '2-digit',
-                month: 'short',
-            }));
-        }, 1000);
+  useEffect(() => {
+    const updateTime = () => {
+      setCurrentTime(
+        new Date().toLocaleString("en-GB", {
+          hour: "2-digit",
+          minute: "2-digit",
+          weekday: "short",
+          day: "2-digit",
+          month: "short",
+        })
+      );
+    };
 
-        return () => clearInterval(interval);
-    }, []);
+    updateTime();
 
-    return (
-        <div className="min-h-screen w-screen hidden-scrollbar flex flex-col">
+    const interval = setInterval(updateTime, 1000);
+    return () => clearInterval(interval);
+  }, []);
 
-            {/* Header */}
-            <div className="flex justify-between items-center pl-8 pr-8">
-                <div className="flex items-center h-20 bg-white">
-                    <img
-                        src={logo}
-                        alt="logo"
-                        className="w-12"
-                    />
+  return (
+    <div className="login-page">
+      {/* Background decoration */}
+      <div className="login-glow login-glow-one" />
+      <div className="login-glow login-glow-two" />
 
-                    <h1 className="text-4xl font-logo text-slate-600">
-                        Connectify The World
-                    </h1>
-                </div>
-
-                <div className="flex items-center gap-3">
-                    <div className="text-xl font-logo hidden sm:block">
-                        {currentTime}
-                    </div>
-
-                    <button
-                        onClick={() => navigate("/register")}
-                        className="bg-cyan-500 hover:bg-cyan-700 transition-all text-white px-4 py-2 rounded-md"
-                    >
-                        Sign Up
-                    </button>
-                </div>
-            </div>
-
-            {/* Login Section */}
-            <div className="flex flex-col sm:flex-row w-full h-full items-center flex-grow">
-                <LoginLeft />
-                <LoginRight />
-            </div>
-
-            {/* Footer Links */}
-            <div className="flex flex-col sm:flex-row justify-center items-center sm:gap-36 gap-2">
-
-                {/* Source Code */}
-                <div className="flex justify-center items-center sm:h-16 bg-white text-slate-600">
-                    <a
-                        href="https://github.com/bagalmadhav/ConnectifyTheWorld"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-blue-500"
-                    >
-                        Source Code
-                    </a>
-                </div>
-
-                {/* View More Projects */}
-                <div className="flex justify-center items-center sm:h-16 bg-white text-slate-600">
-                    <a
-                        href="https://github.com/bagalmadhav"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-blue-500"
-                    >
-                        View More Projects
-                    </a>
-                </div>
-
-                {/* Visit Portfolio */}
-                <div className="flex justify-center items-center sm:h-16 bg-white text-slate-600">
-                    <a
-                        href="https://devshubh.live/"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-blue-500"
-                    >
-                        Visit My Portfolio
-                    </a>
-                </div>
-
-            </div>
-
-            {/* Bottom Footer */}
-            <div className="flex justify-center items-center h-8 bg-white text-slate-600 mt-auto">
-                We <IconHeart stroke={2} color="red" /> Open Source
-            </div>
-
+      {/* Header */}
+      <header className="login-header">
+        <div
+          className="login-brand"
+          onClick={() => navigate("/")}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") navigate("/");
+          }}
+        >
+          <img src={logo} alt="Connectify logo" />
+          <span>Connectify The World</span>
         </div>
-    );
+
+        <div className="login-header-right">
+          <span className="login-clock">{currentTime}</span>
+
+          <button
+            className="signup-header-button"
+            onClick={() => navigate("/register")}
+          >
+            Create account
+          </button>
+        </div>
+      </header>
+
+      {/* Main content */}
+      <main className="login-main">
+        <section className="login-intro">
+          <div className="login-intro-badge">
+            <span className="live-indicator" />
+            YOUR SPACE TO CONNECT
+          </div>
+
+          <h1>
+            Connect.
+            <br />
+            Collaborate.
+            <br />
+            <span>Communicate.</span>
+          </h1>
+
+          <p className="login-intro-description">
+            Bring your conversations, meetings and team
+            collaboration together in one place.
+          </p>
+
+          <div className="login-feature-points">
+            <div>
+              <IconMessageCircle size={19} />
+              <span>Meaningful conversations</span>
+            </div>
+            <div>
+              <span className="feature-dot">●</span>
+              <span>Stay connected with your team</span>
+            </div>
+          </div>
+
+          <div className="login-testimonial-container">
+            <LoginLeft />
+          </div>
+        </section>
+
+        <section className="login-form-section">
+          <LoginRight />
+        </section>
+      </main>
+
+      {/* Footer */}
+      <footer className="login-footer">
+        <div className="login-footer-left">
+          © {new Date().getFullYear()} Connectify. All rights reserved.
+        </div>
+
+        <div className="login-footer-links">
+          <a
+            href="https://github.com/bagalmadhav/ConnectifyTheWorld"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Source Code
+          </a>
+
+          <a
+            href="https://github.com/bagalmadhav"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            More Projects
+          </a>
+
+          <a
+            href="https://github.com/bagalmadhav"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Portfolio
+          </a>
+        </div>
+
+        <div className="login-footer-credit">
+          Made with <IconHeart size={15} /> for better connections
+        </div>
+      </footer>
+    </div>
+  );
 }
