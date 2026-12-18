@@ -1,13 +1,22 @@
 
 import { atom } from 'recoil';
 
-const API_URL = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
+// API configuration
+// Development uses the local backend.
+// Production uses the same-origin Cloudflare Pages proxy.
+const API_URL = import.meta.env.DEV
+  ? (import.meta.env.VITE_API_URL || 'http://localhost:3000').replace(/\/+$/, '')
+  : '';
 
-const WS_URL =
-  import.meta.env.VITE_WS_URL ||
-  (window.location.protocol === 'https:'
-    ? `wss://${window.location.host}`
-    : `ws://${window.location.hostname}:3000`);
+// WebSocket configuration
+// Development uses the configured local WebSocket URL.
+// Production uses the same-origin Cloudflare Pages WebSocket proxy.
+const WS_URL = import.meta.env.DEV
+  ? (
+      import.meta.env.VITE_WS_URL ||
+      `ws://${window.location.hostname}:3000`
+    )
+  : `${window.location.protocol === 'https:' ? 'wss:' : 'ws:'}//${window.location.host}/ws`;
 
 export const logined = atom<boolean>({
   key: 'logined',
