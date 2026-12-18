@@ -21,9 +21,9 @@ const loginSchema = z.object({
 const cookieOptions = {
   httpOnly: true,
   secure: environment.isProduction,
-  sameSite: "lax" as const,
-  path: "/",
+  sameSite: environment.isProduction ? "none" as const : "lax" as const,
   maxAge: 24 * 60 * 60 * 1000,
+  path: "/",
 };
 
 export async function register(
@@ -108,13 +108,11 @@ export async function login(
       res.status(403).json({
         success: false,
         emailVerificationRequired: true,
-        message:
-          "Please verify your email address before logging in.",
+        message: "Please verify your email address before logging in.",
       });
       return;
     }
 
-    // Only authenticated results reach this point.
     const token = createToken(
       result.user._id.toString(),
       result.user.tokenVersion ?? 0
@@ -151,7 +149,7 @@ export function logout(
   res.clearCookie("token", {
     httpOnly: true,
     secure: environment.isProduction,
-    sameSite: "lax",
+    sameSite: environment.isProduction ? "none" : "lax",
     path: "/",
   });
 

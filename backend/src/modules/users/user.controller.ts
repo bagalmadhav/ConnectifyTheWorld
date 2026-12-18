@@ -262,7 +262,7 @@ export async function updatePassword(req: Request, res: Response) {
     res.clearCookie("token", {
       httpOnly: true,
       secure: environment.isProduction,
-      sameSite: "lax",
+      sameSite: environment.isProduction ? "none" : "lax",
       path: "/",
     });
 
