@@ -1,5 +1,7 @@
+
 {
   "compilerOptions": {
+    "rootDir": "./src",
     "outDir": "dist",
     "target": "ES6",
     "module": "commonjs",
@@ -10,3 +12,4 @@
   "include": ["src/**/*"],
   "exclude": ["node_modules"]
 }
+
