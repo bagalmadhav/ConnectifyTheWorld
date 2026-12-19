@@ -1,56 +1,106 @@
-# <img src="https://github.com/bagalmadhav/ConnectifyTheWorld/blob/main/connectify/src/assets/logo.png" alt="Connectify" width="35" /> Connectify The World
+﻿# Connectify The World
 
-![Connectify Homepage](https://github.com/bagalmadhav/ConnectifyTheWorld/blob/main/images/homepage.jpg)
+A real-time social networking and communication platform that helps users connect, chat, and communicate through audio and video calls.
 
-## More Images
+**Repository Owner:** Madhav Bagal
+**GitHub:** [bagalmadhav](https://github.com/bagalmadhav)
 
-[Click Here](https://github.com/bagalmadhav/ConnectifyTheWorld/tree/main/images)
+## Project Overview
 
-# Technology Used
+Connectify is a full-stack web application designed to bring people together through online communication.
 
-<img src="https://skillicons.dev/icons?i=mongodb,express,react,nodejs,tailwind,vite,ts,js,cloudflare,npm,docker" />
+Users can create accounts, discover other users, send and manage connection requests, exchange real-time messages, receive notifications, and communicate through audio and video calls.
 
-<img src="https://jwt.io/img/pic_logo.svg" width="50px">
+## Key Features
 
-<img src="https://zod.dev/_next/image?url=%2Flogo%2Flogo-glow.png&w=640&q=100" width="50px">
+- **User Authentication:** Secure registration, login, and session management using JWT and HTTP-only cookies.
+- **User Discovery:** Find other users using their email addresses.
+- **Connection Management:** Send, accept, reject, and manage connection requests.
+- **Real-Time Messaging:** Exchange messages using WebSocket communication.
+- **Audio and Video Calling:** WebRTC-based communication with WebSocket signaling.
+- **Notifications:** Receive updates about relevant application activities.
+- **Responsive Interface:** Access the application through a modern web interface.
 
-| `mongodb` | `express` | `react` | `nodejs` | `tailwindcss` | `vite` | `typescript` | `cloudflare` | `javascript` | `Docker` | `JWT` | `ZOD` |
-|---|---|---|---|---|---|---|---|---|---|---|---|
+## Technology Stack
 
-# Architecture
+| Technology | Purpose |
+|---|---|
+| React | Frontend development |
+| TypeScript | Type-safe application development |
+| Vite | Frontend build tooling |
+| Node.js | Backend runtime |
+| Express.js | Backend API development |
+| MongoDB Atlas | Database hosting |
+| WebSocket | Real-time communication and signaling |
+| WebRTC | Audio and video communication |
+| JWT | Authentication |
+| Tailwind CSS | User interface styling |
+| Docker | Container support |
+| Cloudflare Pages | Frontend hosting and same-origin proxy |
+| Render | Backend hosting |
 
-![Connectify Architecture](https://github.com/bagalmadhav/ConnectifyTheWorld/blob/main/images/hld.png)
+## Application Architecture
 
-# Key Features
+The application uses a separate frontend, backend, and database architecture.
 
-### Peer-to-Peer Video Calling with WebRTC
+1. **Cloudflare Pages:** Hosts the React frontend and provides same-origin Pages Functions for API and WebSocket proxying.
+2. **Render:** Runs the Node.js and Express.js backend, including API endpoints and the WebSocket server.
+3. **MongoDB Atlas:** Stores application data such as user accounts, connections, and conversations.
 
-Connectify uses WebRTC to establish a direct peer-to-peer video and audio connection between users. This allows real-time communication between users without sending the media through the application server.
+The same-origin proxy helps maintain authentication across desktop and mobile browsers by routing frontend requests through the frontend domain.
 
-### Real-Time Signaling via WebSocket
+## Deployment
 
-WebSocket is used for the signaling process during video calls. It helps exchange connection information such as offers, answers, and ICE candidates between users.
+**Frontend:**
+https://connectifytheworld.pages.dev
 
-### Secure Authentication with JWT and Cookies
+**Backend:**
+https://connectify-backend-gd0k.onrender.com
 
-Authentication is handled using JSON Web Tokens (JWT) stored in HTTP-only cookies. This provides a secure way to maintain authenticated user sessions.
-
-### Email-Based User Discovery and Requests
-
-Users can find other users using their email address and send connection requests. Users can accept, reject, or manage connection requests.
-
-### Cloud and Container Support
-
-The project includes Docker and Cloudflare-related technologies, supporting modern deployment and infrastructure requirements.
-
-# Project
-
-**Connectify The World** is a web-based real-time communication application that allows users to connect with each other and communicate through video and audio calls.
-
-The project is built using modern web technologies including React, TypeScript, Node.js, Express.js, MongoDB, WebSocket, and WebRTC.
-
-# Repository
-
-**GitHub Repository:**
-
+**Source Code:**
 https://github.com/bagalmadhav/ConnectifyTheWorld
+
+## Project Structure
+
+```text
+ConnectifyTheWorld/
+â”œâ”€â”€ backend/
+â”‚   â”œâ”€â”€ src/
+â”‚   â”œâ”€â”€ package.json
+â”‚   â””â”€â”€ ...
+â”œâ”€â”€ connectify/
+â”‚   â”œâ”€â”€ functions/
+â”‚   â”œâ”€â”€ src/
+â”‚   â”œâ”€â”€ public/
+â”‚   â””â”€â”€ package.json
+â”œâ”€â”€ images/
+â”œâ”€â”€ .github/
+â””â”€â”€ README.md
+```
+
+## Screenshots
+
+View the application screenshots in the [images directory](https://github.com/bagalmadhav/ConnectifyTheWorld/tree/main/images).
+
+## Local Development
+
+Clone the repository:
+
+```bash
+git clone https://github.com/bagalmadhav/ConnectifyTheWorld.git
+cd ConnectifyTheWorld
+```
+
+Install and run the frontend and backend using their respective package scripts.
+
+Configure the required environment variables before starting the backend. Refer to the backend environment example file for the required configuration.
+
+## Author
+
+**Madhav Bagal**
+
+GitHub: https://github.com/bagalmadhav
+
+---
+
+*Connectify The World â€” Bringing people closer through technology.*
